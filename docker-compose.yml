@@ -1,0 +1,53 @@
+version: "3.8"
+
+services:
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:21.1.1
+    container_name: keycloak
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+      KC_DB: dev-file
+    command: start-dev
+    ports:
+      - "8080:8080"
+    networks:
+      - microservices-network
+
+  produit-service:
+    build:
+      context: ./produit-service
+      dockerfile: Dockerfile
+    container_name: produit-service
+    ports:
+      - "8081:8081"
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - SPRING_DATASOURCE_URL=jdbc:h2:mem:produitdb
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=http://keycloak:8080/realms/openfeign-realm
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI=http://keycloak:8080/realms/openfeign-realm/protocol/openid-connect/certs
+    networks:
+      - microservices-network
+
+  catalogue-service:
+    build:
+      context: ./catalogue-service
+      dockerfile: Dockerfile
+    container_name: catalogue-service
+    ports:
+      - "8083:8083"
+    depends_on:
+      - produit-service
+      - keycloak
+    environment:
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=http://keycloak:8080/realms/openfeign-realm
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI=http://keycloak:8080/realms/openfeign-realm/protocol/openid-connect/certs
+      - PRODUIT_SERVICE_URL=http://produit-service:8081
+      - SPRING_CLOUD_OPENFEIGN_ENABLED=true
+    networks:
+      - microservices-network
+
+networks:
+  microservices-network:
+    driver: bridge

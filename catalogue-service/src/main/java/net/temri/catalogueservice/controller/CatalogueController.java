@@ -1,6 +1,6 @@
 package net.temri.catalogueservice.controller;
 
-import net.temri.catalogueservice.dto.Product;
+import net.temri.catalogueservice.dto.ProductDto;
 import net.temri.catalogueservice.feign.ProductClient;
 import org.springframework.web.bind.annotation.*;
 
@@ -16,12 +16,12 @@ public class CatalogueController {
     }
 
     @GetMapping("/produits")
-    public List<Product> getProduits() {
+    public List<ProductDto> getProduits() {
         return produitClient.findAll();
     }
 
     @GetMapping("/produits/{id}")
-    public Product getProduit(@PathVariable Long id) {
+    public ProductDto getProduit(@PathVariable Long id) {
         return produitClient.findById(id);
     }
 }

@@ -3,7 +3,7 @@ package net.temri.catalogueservice.dto;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class Product {
+public class ProductDto {
     private Long id;
     private String name;
     private String description;
@@ -11,7 +11,7 @@ public class Product {
     private String currency;
     private int stockQty;
 
-    public Product(Long id, String name, String description, String currency, double price, int stockQty) {
+    public ProductDto(Long id, String name, String description, String currency, double price, int stockQty) {
         this.id = id;
         this.name = name;
         this.description = description;
