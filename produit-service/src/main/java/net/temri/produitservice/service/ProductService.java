@@ -2,9 +2,12 @@ package net.temri.produitservice.service;
 
 import net.temri.produitservice.entities.Product;
 import net.temri.produitservice.repository.ProductRepository;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
+
+@Service
 
 public class ProductService {
     private final ProductRepository productRepository;
@@ -19,31 +22,25 @@ public class ProductService {
         return productRepository.findAll();
     }
 
+    // Récupérer uniquement les produits disponibles
+    public List<Product> getAvailableProducts() {
+        // recuperer tous les produits avec une quantité en stock > 0
+        // filtrer sur les produits ayant une quantité en stock > 0
+        return productRepository.findAll()
+                .stream()
+                .filter(product -> product.getStockQty() > 0)
+                .toList();
+
+    }
     // Récupérer un produit par ID
-    public Optional<Product> getProductById(Long id) {
-        return productRepository.findById(id);
+    public Product getProductById(Long id) {
+        return productRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Product not found"));
     }
 
-    // Créer ou mettre à jour un produit
     public Product saveProduct(Product product) {
         return productRepository.save(product);
     }
 
-    // Supprimer un produit par ID
-    public void deleteProduct(Long id) {
-        productRepository.deleteById(id);
-    }
-
-    // Vérifier si un produit est disponible (stock > 0)
-    public boolean isProductAvailable(Long id) {
-        Optional<Product> productOpt = productRepository.findById(id);
-        return productOpt.map(product -> product.getStockQty() > 0).orElse(false);
-    }
-
-    // Récupérer uniquement les produits disponibles
-    public List<Product> getAvailableProducts() {
-        return productRepository.findAll().stream()
-                .filter(product -> product.getStockQty() > 0)
-                .toList();
-    }
 }
+

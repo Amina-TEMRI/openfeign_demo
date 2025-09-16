@@ -1,27 +1,36 @@
 package net.temri.catalogueservice.controller;
 
 import net.temri.catalogueservice.dto.ProductDto;
-import net.temri.catalogueservice.feign.ProductClient;
+import net.temri.catalogueservice.service.CatalogueService;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
-@RequestMapping("/catalogue")
+@RequestMapping("/catalogue/produits")
 public class CatalogueController {
-    private final ProductClient produitClient;
 
-    public CatalogueController(ProductClient produitClient) {
-        this.produitClient = produitClient;
+    private final CatalogueService catalogueService;
+
+    public CatalogueController(CatalogueService catalogueService) {
+        this.catalogueService = catalogueService;
     }
 
-    @GetMapping("/produits")
+    @GetMapping
     public List<ProductDto> getProduits() {
-        return produitClient.findAll();
+        return catalogueService.getAllProducts();
     }
 
-    @GetMapping("/produits/{id}")
+    @GetMapping("/{id}")
     public ProductDto getProduit(@PathVariable Long id) {
-        return produitClient.findById(id);
+        return catalogueService.getProductById(id);
     }
+
+    //TODO : ajouter endpoint pour ajouter produit
+
+    @PostMapping(consumes = "application/json", produces = "application/json")
+    public ProductDto addProduit(@RequestBody ProductDto dto) {
+        return catalogueService.addProduct(dto);
+    }
+
 }
